@@ -1,4 +1,4 @@
-
+import FeaturedBooks from './FeaturedBooks'
 import './App.css'
 import Login from './Login'
 import Register from './Register'
@@ -69,16 +69,6 @@ function Footer() {
 }
 
 function Home() {
-  const books = [
-    { title: 'The Hunger Games', author: 'Suzanne Collins', year: '2008', color: 'cover-one' },
-    { title: '1984', author: 'George Orwell', year: '1949', color: 'cover-two' },
-    { title: 'To Kill a Mockingbird', author: 'Harper Lee', year: '1960', color: 'cover-three' },
-    { title: 'Dune', author: 'Frank Herbert', year: '1965', color: 'cover-four' },
-    { title: 'Pride and Prejudice', author: 'Jane Austen', year: '1813', color: 'cover-five' },
-    { title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', year: '1925', color: 'cover-six' },
-    { title: 'Where the Crawdads Sing', author: 'Delia Owens', year: '2018', color: 'cover-seven' },
-    { title: 'Project Hail Mary', author: 'Andy Weir', year: '2021', color: 'cover-eight' }
-  ]
 
   return (
     <div className="app">
@@ -111,43 +101,8 @@ function Home() {
           </form>
         </section>
 
-        <section className="featured-section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">HANDPICKED FOR YOU</p>
-              <h2>Featured Books</h2>
-            </div>
+	<FeaturedBooks />
 
-            <p className="section-description">
-              A few stories worth adding to your shelf.
-            </p>
-          </div>
-
-          <div className="book-grid">
-            {books.map((book) => (
-              <article className="book-card" key={book.title}>
-                <div className={`book-cover ${book.color}`}>
-                  <span className="cover-title">{book.title}</span>
-                  <span className="cover-author">{book.author}</span>
-                </div>
-
-                <div className="book-info">
-                  <h3>{book.title}</h3>
-                  <p>{book.author}</p>
-                  <span className="book-year">{book.year}</span>
-
-                  <button
-                    className="details-button"
-                    type="button"
-                    onClick={() => alert(`${book.title} by ${book.author}`)}
-                  >
-                    View Details
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
       </main>
 
       <Footer />
