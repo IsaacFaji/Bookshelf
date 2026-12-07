@@ -2,9 +2,10 @@
 import './App.css'
 import Login from './Login'
 import Register from './Register'
+import SearchResults from './SearchResults'
 import { useAuth } from './AuthContext'
 
-function Home() {
+function Navbar() {
   const { user, loading, logout, authError } = useAuth()
 
   async function handleLogout() {
@@ -16,6 +17,58 @@ function Home() {
     }
   }
 
+  return (
+    <>
+      <header className="navbar">
+        <a className="logo" href="/">BookShelf</a>
+
+        <nav>
+          <a href="/">Home</a>
+          <a href="/reading-list">My Reading List</a>
+
+          {loading ? (
+            <span>Loading...</span>
+          ) : user ? (
+            <>
+              <span className="nav-user">{user.email}</span>
+
+              <button
+                className="register-link logout-button"
+                onClick={handleLogout}
+                type="button"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <a href="/login">Login</a>
+              <a className="register-link" href="/register">
+                Register
+              </a>
+            </>
+          )}
+        </nav>
+      </header>
+
+      {authError && (
+        <p className="auth-error" role="alert">
+          {authError}
+        </p>
+      )}
+    </>
+  )
+}
+
+function Footer() {
+  return (
+    <footer className="footer">
+      <p>BookShelf &copy; 2026. Discover your next favorite story.</p>
+    </footer>
+  )
+}
+
+function Home() {
   const books = [
     { title: 'The Hunger Games', author: 'Suzanne Collins', year: '2008', color: 'cover-one' },
     { title: '1984', author: 'George Orwell', year: '1949', color: 'cover-two' },
@@ -29,48 +82,13 @@ function Home() {
 
   return (
     <div className="app">
-      <header className="navbar">
-        <a className="logo" href="/">BookShelf</a>
-
-      <nav>
-  <a href="/">Home</a>
-  <a href="/reading-list">My Reading List</a>
-
-  {loading ? (
-    <span>Loading...</span>
-  ) : user ? (
-    <>
-      <span className="nav-user">{user.email}</span>
-
-      <button
-        className="register-link logout-button"
-        onClick={handleLogout}
-        type="button"
-      >
-        Logout
-      </button>
-    </>
-  ) : (
-    <>
-      <a href="/login">Login</a>
-      <a className="register-link" href="/register">
-        Register
-      </a>
-    </>
-  )}
-</nav>
-      </header>
-
-{authError && (
-  <p className="auth-error" role="alert">
-    {authError}
-  </p>
-)}
+      <Navbar />
 
       <main>
         <section className="hero">
           <p className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
           <h1>Find Your Next Favorite Book</h1>
+
           <p className="hero-description">
             Discover new stories, explore timeless classics, and keep track
             of the books you love.
@@ -78,13 +96,17 @@ function Home() {
 
           <form
             className="search-form"
-            onSubmit={(event) => event.preventDefault()}
+            action="/search"
+            method="GET"
           >
             <input
               type="search"
-              placeholder="Search by book title or author..."
+              name="q"
+              placeholder="Search by book title, author or ISBN..."
               aria-label="Search books"
+              required
             />
+
             <button type="submit">Search</button>
           </form>
         </section>
@@ -95,6 +117,7 @@ function Home() {
               <p className="eyebrow">HANDPICKED FOR YOU</p>
               <h2>Featured Books</h2>
             </div>
+
             <p className="section-description">
               A few stories worth adding to your shelf.
             </p>
@@ -127,9 +150,7 @@ function Home() {
         </section>
       </main>
 
-      <footer className="footer">
-        <p>BookShelf &copy; 2026. Discover your next favorite story.</p>
-      </footer>
+      <Footer />
     </div>
   )
 }
@@ -145,8 +166,17 @@ function App() {
     return <Register />
   }
 
+  if (currentPath === '/search') {
+    return (
+      <div className="app">
+        <Navbar />
+        <SearchResults />
+        <Footer />
+      </div>
+    )
+  }
+
   return <Home />
 }
 
 export default App
-
