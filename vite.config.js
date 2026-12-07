@@ -1,11 +1,10 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
 
- server: {
+  server: {
     host: "0.0.0.0",
     port: 5173,
     strictPort: true,
@@ -14,8 +13,15 @@ export default defineConfig({
       "/api": {
         target: "http://192.168.91.20:3000",
         changeOrigin: true
+      },
+
+      "^/openlibrary/search\\.json(?:\\?|$)": {
+        target: "https://openlibrary.org",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/openlibrary/, ""),
+        timeout: 15000,
+        proxyTimeout: 15000
       }
     }
   }
 });
-
