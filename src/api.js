@@ -67,3 +67,32 @@ export function logout() {
     method: "POST"
   });
 }
+
+
+export function getReadingList() {
+  return apiRequest("/reading-list");
+}
+
+export function addToReadingList(book) {
+  return apiRequest("/reading-list", {
+    method: "POST",
+    body: JSON.stringify({
+      bookId: book.id,
+      title: book.title,
+      author: book.author,
+      year: book.year ?? null,
+      coverId: book.coverId ?? null,
+      rating: book.rating ?? null,
+      ratingCount: book.ratingCount ?? 0
+    })
+  });
+}
+
+export function removeFromReadingList(id) {
+  return apiRequest(
+    `/reading-list/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE"
+    }
+  );
+}

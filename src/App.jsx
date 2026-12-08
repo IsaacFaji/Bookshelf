@@ -4,6 +4,7 @@ import Login from './Login'
 import Register from './Register'
 import SearchResults from './SearchResults'
 import { useAuth } from './AuthContext'
+import ReadingList from './ReadingList'
 
 function Navbar() {
   const { user, loading, logout, authError } = useAuth()
@@ -126,6 +127,16 @@ function App() {
       <div className="app">
         <Navbar />
         <SearchResults />
+        <Footer />
+      </div>
+    )
+  }
+
+  if (currentPath === '/reading-list') {
+    return (
+      <div className="app">
+        <Navbar />
+        <ReadingList />
         <Footer />
       </div>
     )

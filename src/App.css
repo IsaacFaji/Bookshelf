@@ -653,3 +653,152 @@
     font-size: 13px;
   }
 }
+
+/* Reading list and book actions */
+
+.catalog-book-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.catalog-book-actions {
+  margin-top: auto;
+  padding-top: 16px;
+  width: 100%;
+}
+
+.save-book-button,
+.remove-book-button {
+  width: 100%;
+  padding: 12px 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.save-book-button {
+  background-color: #182d45;
+  color: white;
+  border: 1px solid #182d45;
+}
+
+.save-book-button:hover:not(:disabled) {
+  background-color: #294866;
+}
+
+.save-book-button:disabled {
+  background-color: #dedbd1;
+  border-color: #dedbd1;
+  color: #536174;
+  cursor: default;
+}
+
+.remove-book-button {
+  background-color: transparent;
+  color: #963c3c;
+  border: 1px solid #963c3c;
+}
+
+.remove-book-button:hover:not(:disabled) {
+  background-color: #f3e4df;
+}
+
+.remove-book-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.book-action-message {
+  color: #356b45;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.book-action-error {
+  color: #963c3c;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.reading-list-page {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 60px 32px;
+  box-sizing: border-box;
+  min-height: 65vh;
+}
+
+.reading-list-page h1 {
+  font-family: Georgia, serif;
+  font-size: 42px;
+  color: #183552;
+  margin: 12px 0;
+}
+
+.reading-list-description {
+  color: #536174;
+  margin-bottom: 28px;
+}
+
+.reading-list-count {
+  margin-bottom: 24px;
+}
+
+.reading-list-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.reading-list-empty {
+  border: 1px solid #c8c1b1;
+  background-color: #fcf9ef;
+  border-radius: 6px;
+  text-align: center;
+  padding: 60px 24px;
+  margin-top: 30px;
+}
+
+.reading-list-link {
+  display: inline-block;
+  padding: 12px 24px;
+  margin-top: 18px;
+  background-color: #182d45;
+  color: white;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.reading-list-link:hover {
+  background-color: #294866;
+}
+
+@media (max-width: 1100px) {
+  .reading-list-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .reading-list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .reading-list-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reading-list-page {
+    padding: 32px 20px;
+  }
+
+  .reading-list-page h1 {
+    font-size: 32px;
+  }
+}
