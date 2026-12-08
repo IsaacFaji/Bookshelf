@@ -1,0 +1,21 @@
+
+[Unit]
+Description=BookShelf Email Relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=iof
+WorkingDirectory=/home/iof/Bookshelf/bookshelf-mail-relay
+ExecStart=/usr/bin/node /home/iof/Bookshelf/bookshelf-mail-relay/server.js
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=bookshelf-mail-relay
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
