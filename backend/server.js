@@ -35,6 +35,8 @@ const authLimiter = rateLimit({
 // Apply rate limiting to registration and login
 app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/register", authLimiter);
+app.use("/api/auth/verify-email", authLimiter);
+app.use("/api/auth/resend-verification", authLimiter);
 
 // Authentication routes
 app.use("/api/auth", authRoutes);

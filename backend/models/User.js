@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
@@ -19,6 +20,16 @@ const userSchema = new mongoose.Schema(
     isVerified: {
       type: Boolean,
       default: false
+    },
+
+    verificationTokenHash: {
+      type: String,
+      select: false
+    },
+
+    verificationTokenExpires: {
+      type: Date,
+      select: false
     }
   },
   {
