@@ -802,3 +802,18 @@
     font-size: 32px;
   }
 }
+
+.verification-success {
+  background-color: #edf4e9;
+  color: #315b36;
+  border: 1px solid #b8cdb4;
+  border-radius: 6px;
+  padding: 14px;
+  margin: 16px 0;
+  line-height: 1.5;
+}
+
+.auth-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

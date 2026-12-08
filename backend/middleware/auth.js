@@ -1,13 +1,16 @@
-const jwt = require("jsonwebtoken");
 
-function authenticateToken(req, res, next) {
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+
+async function authenticateToken(req, res, next) {
   const cookieHeader = req.headers.cookie || "";
 
-  // Find the BookShelf authentication cookie
   const tokenCookie = cookieHeader
     .split(";")
     .map(cookie => cookie.trim())
-    .find(cookie => cookie.startsWith("bookshelf_token="));
+    .find(cookie =>
+      cookie.startsWith("bookshelf_token=")
+    );
 
   if (!tokenCookie) {
     return res.status(401).json({
@@ -19,20 +22,38 @@ function authenticateToken(req, res, next) {
     "bookshelf_token=".length
   );
 
+  let decoded;
+
   try {
-    const decoded = jwt.verify(
+    decoded = jwt.verify(
       token,
       process.env.JWT_SECRET,
       { algorithms: ["HS256"] }
     );
+  } catch (error) {
+    return res.status(401).json({
+      message: "Invalid or expired token."
+    });
+  }
 
-    req.userId = decoded.userId;
+  try {
+    const user = await User.findById(decoded.userId);
+
+    if (!user || !user.isVerified) {
+      return res.status(401).json({
+        message: "A verified account is required."
+      });
+    }
+
+    req.userId = user._id.toString();
 
     next();
 
   } catch (error) {
-    return res.status(401).json({
-      message: "Invalid or expired token."
+    console.error("Authentication lookup failed:", error.name);
+
+    return res.status(500).json({
+      message: "Unable to authenticate user."
     });
   }
 }

@@ -93,6 +93,13 @@ function Login() {
             </button>
           </form>
 
+	<p className="auth-footer">
+  		Haven't verified your email?{' '}
+  	<a href="/resend-verification">
+    		Resend verification email
+  	</a>
+	</p>
+
           <p className="auth-footer">
             Don't have an account?{' '}
             <a href="/register">Register here</a>

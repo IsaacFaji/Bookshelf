@@ -96,3 +96,18 @@ export function removeFromReadingList(id) {
     }
   );
 }
+
+
+export function verifyEmail(token) {
+  return apiRequest("/auth/verify-email", {
+    method: "POST",
+    body: JSON.stringify({ token })
+  });
+}
+
+export function resendVerification(email, password) {
+  return apiRequest("/auth/resend-verification", {
+    method: "POST",
+    body: JSON.stringify({ email, password })
+  });
+}

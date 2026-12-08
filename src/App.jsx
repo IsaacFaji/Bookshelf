@@ -1,3 +1,5 @@
+import VerifyEmail from './VerifyEmail'
+import ResendVerification from './ResendVerification'
 import FeaturedBooks from './FeaturedBooks'
 import './App.css'
 import Login from './Login'
@@ -113,6 +115,25 @@ function Home() {
 
 function App() {
   const currentPath = window.location.pathname
+  if (currentPath === '/verify-email') {
+  return (
+    <div className="app">
+      <Navbar />
+      <VerifyEmail />
+      <Footer />
+    </div>
+  )
+}
+
+if (currentPath === '/resend-verification') {
+  return (
+    <div className="app">
+      <Navbar />
+      <ResendVerification />
+      <Footer />
+    </div>
+  )
+}
 
   if (currentPath === '/login') {
     return <Login />

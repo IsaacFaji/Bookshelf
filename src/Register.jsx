@@ -30,11 +30,15 @@ function Register() {
     setSubmitting(true)
 
     try {
-      await register(email, password)
 
-      alert('Account created successfully! Please log in.')
+	const data = await register(email, password)
 
-      window.location.href = '/login'
+	alert(data.message)
+
+	window.location.href = data.emailSent
+  		? '/login'
+  		: '/resend-verification'
+
     } catch (error) {
       setError(error.message)
     } finally {
@@ -114,13 +118,13 @@ function Register() {
               />
             </div>
 
-            <div className="verification-notice">
-              <p>
-                <strong>Email verification coming soon.</strong>
-                {' '}Email verification will be available in
-                a future update.
-              </p>
-            </div>
+	    <div className="verification-notice">
+  		<p>
+    		<strong>Email verification required.</strong>
+    		{' '}You will receive a verification link after
+    		creating your account. The link expires in one hour.
+  		</p>
+		</div>
 
             {error && (
               <p className="auth-error" role="alert">
