@@ -5,7 +5,8 @@ const mongoose = require("mongoose");
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 const authRoutes = require("./routes/auth");
-
+const readingListRoutes = require("./routes/readingList");
+const ReadingList = require("./models/ReadingList");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -37,6 +38,7 @@ app.use("/api/auth/register", authLimiter);
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/reading-list", readingListRoutes);
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
@@ -82,6 +84,8 @@ async function startServer() {
     });
 
     console.log("Connected to BookShelf MongoDB");
+    await ReadingList.createIndexes();
+    console.log("Reading list indexes ready");
 
     app.listen(PORT, "0.0.0.0", (error) => {
       if (error) {
