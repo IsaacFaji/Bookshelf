@@ -2,6 +2,8 @@ const express = require("express");
 const mongoose = require("mongoose");
 const ReadingList = require("../models/ReadingList");
 const authenticateToken = require("../middleware/auth");
+const logger = require("../utils/logger");
+
 const router = express.Router();
 
 router.use(authenticateToken);
@@ -15,7 +17,7 @@ router.get("/", async (req, res) => {
     return res.status(200).json({ books });
 
   } catch (error) {
-    console.error("Reading list retrieval failed:", error.name);
+    logger.error("READING_LIST", "Retrieval failed: " + error.name);
 
     return res.status(500).json({
       message: "Unable to retrieve reading list."
@@ -80,10 +82,7 @@ router.post("/", async (req, res) => {
       ratingCount: ratingCount ?? 0
     });
 
-    console.log("Reading list: book added", {
-      userId: req.userId,
-      bookId: book.bookId
-    });
+    logger.info("READING_LIST", "Book added. User ID: " + req.userId + " | Book ID: " + book.bookId);
 
     return res.status(201).json({
       message: "Book added to reading list.",
@@ -103,7 +102,7 @@ router.post("/", async (req, res) => {
       });
     }
 
-    console.error("Reading list addition failed:", error.name);
+    logger.error("READING_LIST", "Addition failed: " + error.name);
 
     return res.status(500).json({
       message: "Unable to save book."
@@ -130,17 +129,14 @@ router.delete("/:id", async (req, res) => {
       });
     }
 
-    console.log("Reading list: book removed", {
-      userId: req.userId,
-      bookId: book.bookId
-    });
+    logger.info("READING_LIST", "Book removed. User ID: " + req.userId + " | Book ID: " + book.bookId);
 
     return res.status(200).json({
       message: "Book removed from reading list."
     });
 
   } catch (error) {
-    console.error("Reading list removal failed:", error.name);
+    logger.error("READING_LIST", "Removal failed: " + error.name);
 
     return res.status(500).json({
       message: "Unable to remove book."

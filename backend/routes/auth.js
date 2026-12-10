@@ -12,6 +12,8 @@ const {
   hashVerificationToken
 } = require("../utils/verification");
 
+const logger = require("../utils/logger");
+
 const router = express.Router();
 
 function validEmail(email) {
@@ -75,15 +77,16 @@ router.post("/register", async (req, res) => {
       verificationTokenExpires: expires
     });
 
-    console.log("Account registered:", user._id.toString());
+    logger.info("REGISTER", "Account created. User ID: " + user._id);
 
     let emailSent = true;
 
     try {
       await sendVerificationEmail(user.email, token);
+    logger.info("EMAIL_DELIVERY", "Verification email submitted successfully.");
     } catch (error) {
       emailSent = false;
-      console.error("Verification delivery failed:", error.name);
+      logger.error("EMAIL_DELIVERY", "Verification email delivery failed.");
     }
 
     return res.status(201).json({
@@ -105,7 +108,7 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    console.error("Registration error:", error.name);
+    logger.error("REGISTER", "Registration failed: " + error.name);
 
     return res.status(500).json({
       message: "An unexpected error occurred."
@@ -157,14 +160,14 @@ router.post("/verify-email", async (req, res) => {
       });
     }
 
-    console.log("Email verified:", user._id.toString());
+    logger.info("VERIFY_EMAIL", "Account verified. User ID: " + user._id);
 
     return res.status(200).json({
       message: "Email verified successfully. You may now log in."
     });
 
   } catch (error) {
-    console.error("Verification error:", error.name);
+    logger.error("VERIFY_EMAIL", "Verification failed: " + error.name);
 
     return res.status(500).json({
       message: "Unable to verify email."
@@ -228,15 +231,16 @@ router.post("/resend-verification", async (req, res) => {
     }
 
     await sendVerificationEmail(user.email, token);
+    logger.info("EMAIL_DELIVERY", "Verification email submitted successfully.");
 
-    console.log("Verification email resent:", user._id.toString());
+    logger.info("RESEND_EMAIL", "Verification email resent. User ID: " + user._id);
 
     return res.status(200).json({
       message: "A new verification email has been sent."
     });
 
   } catch (error) {
-    console.error("Verification resend error:", error.name);
+    logger.error("RESEND_EMAIL", "Email resend failed: " + error.name);
 
     return res.status(500).json({
       message: "Unable to resend verification email. Please try again."
@@ -260,6 +264,7 @@ router.post("/login", async (req, res) => {
     }).select("+passwordHash");
 
     if (!user) {
+      logger.warn("LOGIN", "Login rejected: incorrect credentials.");
       return res.status(401).json({
         message: "Invalid email or password."
       });
@@ -271,7 +276,7 @@ router.post("/login", async (req, res) => {
     );
 
     if (!passwordMatches) {
-      console.warn("Login rejected: incorrect credentials.");
+      logger.warn("LOGIN", "Login rejected: incorrect credentials.");
 
       return res.status(401).json({
         message: "Invalid email or password."
@@ -279,7 +284,7 @@ router.post("/login", async (req, res) => {
     }
 
     if (!user.isVerified) {
-      console.warn("Login rejected: unverified account.");
+      logger.warn("LOGIN", "Login rejected: unverified account.");
 
       return res.status(403).json({
         message: "Please verify your email before logging in."
@@ -303,7 +308,7 @@ router.post("/login", async (req, res) => {
       path: "/"
     });
 
-    console.log("Login successful:", user._id.toString());
+    logger.info("LOGIN", "Login successful. User ID: " + user._id);
 
     return res.status(200).json({
       message: "Login successful.",
@@ -315,7 +320,7 @@ router.post("/login", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Login error:", error.name);
+    logger.error("LOGIN", "Login failed: " + error.name);
 
     return res.status(500).json({
       message: "An unexpected error occurred."
@@ -343,7 +348,7 @@ router.get("/me", authenticateToken, async (req, res) => {
     });
 
   } catch (error) {
-    console.error("User lookup failed:", error.name);
+    logger.error("USER_LOOKUP", "User lookup failed: " + error.name);
 
     return res.status(500).json({
       message: "An unexpected error occurred."
@@ -360,7 +365,7 @@ router.post("/logout", (req, res) => {
     path: "/"
   });
 
-  console.log("Logout requested.");
+  logger.info("LOGOUT", "Logout requested.");
 
   return res.status(200).json({
     message: "Logout successful."
