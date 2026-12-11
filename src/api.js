@@ -111,3 +111,13 @@ export function resendVerification(email, password) {
     body: JSON.stringify({ email, password })
   });
 }
+
+export function verifyLogin(challengeId, code) {
+  return apiRequest("/auth/verify-login", {
+    method: "POST",
+    body: JSON.stringify({
+      challengeId,
+      code
+    })
+  });
+}

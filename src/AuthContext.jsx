@@ -7,6 +7,7 @@ import {
 
 import {
   login as apiLogin,
+  verifyLogin as apiVerifyLogin,
   logout as apiLogout,
   getCurrentUser
 } from "./api";
@@ -18,7 +19,6 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
 
-  // Restore authentication when the website loads
   useEffect(() => {
     async function restoreSession() {
       try {
@@ -28,7 +28,9 @@ export function AuthProvider({ children }) {
         setUser(null);
 
         if (error.status !== 401) {
-          setAuthError("Unable to check your login session.");
+          setAuthError(
+            "Unable to check your login session."
+          );
         }
       } finally {
         setLoading(false);
@@ -38,9 +40,21 @@ export function AuthProvider({ children }) {
     restoreSession();
   }, []);
 
-  // Log in
+  // Stage 1: Request verification code
   async function login(email, password) {
     const data = await apiLogin(email, password);
+
+    setAuthError(null);
+
+    return data;
+  }
+
+  // Stage 2: Complete authentication
+  async function verifyLogin(challengeId, code) {
+    const data = await apiVerifyLogin(
+      challengeId,
+      code
+    );
 
     setUser(data.user);
     setAuthError(null);
@@ -48,7 +62,6 @@ export function AuthProvider({ children }) {
     return data;
   }
 
-  // Log out
   async function logout() {
     await apiLogout();
 
@@ -63,6 +76,7 @@ export function AuthProvider({ children }) {
         loading,
         authError,
         login,
+        verifyLogin,
         logout,
         isAuthenticated: Boolean(user)
       }}

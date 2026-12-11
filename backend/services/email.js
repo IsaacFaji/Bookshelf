@@ -1,11 +1,10 @@
-
-async function sendVerificationEmail(email, token) {
+async function sendRelayEmail(endpoint, body) {
   if (!process.env.RELAY_URL || !process.env.RELAY_SECRET) {
     throw new Error("Email relay is not configured.");
   }
 
   const response = await fetch(
-    process.env.RELAY_URL + "/send-verification",
+    process.env.RELAY_URL + endpoint,
     {
       method: "POST",
 
@@ -14,10 +13,7 @@ async function sendVerificationEmail(email, token) {
         "X-Relay-Secret": process.env.RELAY_SECRET
       },
 
-      body: JSON.stringify({
-        email,
-        token
-      }),
+      body: JSON.stringify(body),
 
       signal: AbortSignal.timeout(30000)
     }
@@ -28,8 +24,23 @@ async function sendVerificationEmail(email, token) {
       `Email relay returned HTTP ${response.status}`
     );
   }
+}
+
+async function sendVerificationEmail(email, token) {
+  await sendRelayEmail("/send-verification", {
+    email,
+    token
+  });
 
   console.log("Verification email delivery successful.");
 }
 
+async function sendLoginCode(email, code) {
+  await sendRelayEmail("/send-login-code", {
+    email,
+    code
+  });
+}
+
 module.exports = sendVerificationEmail;
+module.exports.sendLoginCode = sendLoginCode;

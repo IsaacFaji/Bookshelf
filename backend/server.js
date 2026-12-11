@@ -1,5 +1,5 @@
 require("dotenv").config();
-
+const LoginChallenge = require("./models/LoginChallenge");
 const express = require("express");
 const mongoose = require("mongoose");
 const helmet = require("helmet");
@@ -37,6 +37,7 @@ app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/register", authLimiter);
 app.use("/api/auth/verify-email", authLimiter);
 app.use("/api/auth/resend-verification", authLimiter);
+app.use("/api/auth/verify-login", authLimiter);
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
@@ -87,6 +88,8 @@ async function startServer() {
 
     console.log("Connected to BookShelf MongoDB");
     await ReadingList.createIndexes();
+    await LoginChallenge.createIndexes();
+    console.log("Login challenge indexes ready.");
     console.log("Reading list indexes ready");
 
     app.listen(PORT, "0.0.0.0", (error) => {

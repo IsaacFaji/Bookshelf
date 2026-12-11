@@ -16,6 +16,15 @@ const logger = require("../utils/logger");
 
 const router = express.Router();
 
+const LoginChallenge = require("../models/LoginChallenge");
+
+const { sendLoginCode } = require("../services/email");
+
+const {
+  createLoginChallenge,
+  hashLoginCode
+} = require("../utils/loginVerification");
+
 function validEmail(email) {
   return (
     typeof email === "string" &&
@@ -249,6 +258,7 @@ router.post("/resend-verification", async (req, res) => {
 });
 
 // Login
+// Stage 1: Validate credentials and send login code
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body || {};
@@ -263,20 +273,14 @@ router.post("/login", async (req, res) => {
       email: email.trim().toLowerCase()
     }).select("+passwordHash");
 
-    if (!user) {
-      logger.warn("LOGIN", "Login rejected: incorrect credentials.");
-      return res.status(401).json({
-        message: "Invalid email or password."
-      });
-    }
-
-    const passwordMatches = await bcrypt.compare(
-      password,
-      user.passwordHash
-    );
-
-    if (!passwordMatches) {
-      logger.warn("LOGIN", "Login rejected: incorrect credentials.");
+    if (
+      !user ||
+      !(await bcrypt.compare(password, user.passwordHash))
+    ) {
+      logger.warn(
+        "LOGIN",
+        "Login rejected: incorrect credentials."
+      );
 
       return res.status(401).json({
         message: "Invalid email or password."
@@ -284,10 +288,145 @@ router.post("/login", async (req, res) => {
     }
 
     if (!user.isVerified) {
-      logger.warn("LOGIN", "Login rejected: unverified account.");
+      logger.warn(
+        "LOGIN",
+        "Login rejected: unverified account."
+      );
 
       return res.status(403).json({
         message: "Please verify your email before logging in."
+      });
+    }
+
+    const challenge = createLoginChallenge();
+
+    await LoginChallenge.findOneAndUpdate(
+      { _id: user._id },
+      {
+        $set: {
+          challengeId: challenge.challengeId,
+          codeHash: challenge.codeHash,
+          expiresAt: challenge.expiresAt,
+          attemptsRemaining: 5
+        }
+      },
+      { upsert: true }
+    );
+
+    try {
+      await sendLoginCode(user.email, challenge.code);
+    } catch (error) {
+      await LoginChallenge.deleteOne({
+        _id: user._id,
+        challengeId: challenge.challengeId
+      });
+
+      logger.error(
+        "2FA",
+        "Login code delivery failed."
+      );
+
+      return res.status(502).json({
+        message: "Unable to send login verification code."
+      });
+    }
+
+    logger.info(
+      "2FA",
+      `Login code sent. User ID: ${user._id}`
+    );
+
+    return res.status(200).json({
+      requires2FA: true,
+      challengeId: challenge.challengeId,
+      message: "Check your email for your login code."
+    });
+
+  } catch (error) {
+    logger.error("LOGIN", error.name);
+
+    return res.status(500).json({
+      message: "An unexpected server error occurred."
+    });
+  }
+});
+
+
+// Stage 2: Verify login code and issue JWT
+router.post("/verify-login", async (req, res) => {
+  try {
+    const { challengeId, code } = req.body || {};
+
+    if (
+      typeof challengeId !== "string" ||
+      !/^[a-f0-9]{64}$/.test(challengeId) ||
+      typeof code !== "string" ||
+      !/^\d{6}$/.test(code)
+    ) {
+      return res.status(400).json({
+        message: "Invalid verification request."
+      });
+    }
+
+    const challenge = await LoginChallenge.findOneAndUpdate(
+      {
+        challengeId,
+        expiresAt: { $gt: new Date() },
+        attemptsRemaining: { $gt: 0 }
+      },
+      {
+        $inc: { attemptsRemaining: -1 }
+      },
+      {
+        returnDocument: "after"
+      }
+    );
+
+    if (!challenge) {
+      logger.warn(
+        "2FA",
+        "Expired, invalid or exhausted login challenge."
+      );
+
+      return res.status(401).json({
+        message: "Code expired or attempts exhausted. Please log in again."
+      });
+    }
+
+    const suppliedHash = hashLoginCode(challengeId, code);
+
+    if (suppliedHash !== challenge.codeHash) {
+      logger.warn(
+        "2FA",
+        `Incorrect login code. User ID: ${challenge._id}`
+      );
+
+      return res.status(401).json({
+        message: challenge.attemptsRemaining > 0
+          ? `Incorrect code. ${challenge.attemptsRemaining} attempts remaining.`
+          : "No attempts remaining. Please log in again."
+      });
+    }
+
+    // Atomically consume the challenge so it cannot be reused.
+    const consumed = await LoginChallenge.findOneAndDelete({
+      _id: challenge._id,
+      challengeId,
+      codeHash: suppliedHash,
+      expiresAt: { $gt: new Date() }
+    });
+
+    if (!consumed) {
+      return res.status(401).json({
+        message: "Code expired or already used."
+      });
+    }
+
+    const user = await User.findById(consumed._id);
+
+    if (!user || !user.isVerified) {
+      return res.status(403).json({
+        message: "Account unavailable."
       });
     }
 
@@ -308,7 +447,15 @@ router.post("/login", async (req, res) => {
       path: "/"
     });
 
-    logger.info("LOGIN", "Login successful. User ID: " + user._id);
+    logger.info(
+      "2FA",
+      `Login verification successful. User ID: ${user._id}`
+    );
+
+    logger.info(
+      "LOGIN",
+      `Login successful. User ID: ${user._id}`
+    );
 
     return res.status(200).json({
       message: "Login successful.",
@@ -320,13 +467,14 @@ router.post("/login", async (req, res) => {
     });
 
   } catch (error) {
-    logger.error("LOGIN", "Login failed: " + error.name);
+    logger.error("2FA", error.name);
 
     return res.status(500).json({
-      message: "An unexpected error occurred."
+      message: "Unable to verify login."
     });
   }
 });
+
 
 // Current user
 router.get("/me", authenticateToken, async (req, res) => {

@@ -124,6 +124,57 @@ app.post(
   }
 );
 
+app.post(
+  "/send-login-code",
+  authenticateRelay,
+  async (req, res) => {
+    const { email, code } = req.body || {};
+
+    if (
+      typeof email !== "string" ||
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      typeof code !== "string" ||
+      !/^\d{6}$/.test(code)
+    ) {
+      return res.status(400).json({
+        message: "Invalid login verification request."
+      });
+    }
+
+    try {
+      await transporter.sendMail({
+        from: `"BookShelf" <${process.env.SMTP_USER}>`,
+        to: email,
+        subject: "Your BookShelf login code",
+        text:
+          "Your BookShelf login verification code is:\n\n" +
+          code +
+          "\n\nThis code expires in five minutes." +
+          "\n\nDo not share this code with anyone." +
+          "\n\nIf you did not request this code, " +
+          "you can ignore this email."
+      });
+
+      console.log("Login verification email sent.");
+
+      return res.status(200).json({
+        message: "Login code sent."
+      });
+
+    } catch (error) {
+      console.error(
+        "Login code delivery failed:",
+        error.code || error.name
+      );
+
+      return res.status(502).json({
+        message: "Unable to send login code."
+      });
+    }
+  }
+);
+
 app.use((error, req, res, next) => {
   if (error.type === "entity.too.large") {
     return res.status(413).json({
